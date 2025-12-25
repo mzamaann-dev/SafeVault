@@ -1,0 +1,120 @@
+@SafeVault.Api_HostAddress = http://localhost:5028
+@SafeVault.Api_HostAddressHttps = https://localhost:7022
+@Token = 
+
+### Register a new user
+POST {{SafeVault.Api_HostAddress}}/api/users/register
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "email": "test@example.com",
+  "password": "ValidPass123!",
+  "role": "user"
+}
+
+### Register another user
+POST {{SafeVault.Api_HostAddress}}/api/users/register
+Content-Type: application/json
+
+{
+  "username": "john_doe",
+  "email": "john@example.com",
+  "password": "SecurePass456!",
+  "role": "user"
+}
+
+### Login with credentials
+# @name login
+POST {{SafeVault.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "password": "ValidPass123!"
+}
+
+### Extract token from login response (run login request first)
+# After running the login request above, copy the token from the response
+# and set it in the @Token variable at the top of this file
+
+### Access admin endpoint (requires admin role and valid token)
+GET {{SafeVault.Api_HostAddress}}/api/auth/admin
+Authorization: Bearer {{Token}}
+
+### Login as admin (if you have an admin user)
+# @name adminLogin
+POST {{SafeVault.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "AdminPass123!"
+}
+
+### Test invalid login (wrong password)
+POST {{SafeVault.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "password": "WrongPassword123!"
+}
+
+### Test invalid login (non-existent user)
+POST {{SafeVault.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "nonexistent",
+  "password": "SomePass123!"
+}
+
+### Test registration with weak password (should fail)
+POST {{SafeVault.Api_HostAddress}}/api/users/register
+Content-Type: application/json
+
+{
+  "username": "weakuser",
+  "email": "weak@example.com",
+  "password": "weak",
+  "role": "user"
+}
+
+### Test registration with invalid email (should fail)
+POST {{SafeVault.Api_HostAddress}}/api/users/register
+Content-Type: application/json
+
+{
+  "username": "invalidemail",
+  "email": "not-an-email",
+  "password": "ValidPass123!",
+  "role": "user"
+}
+
+### Test registration with admin role attempt (should fail - privilege escalation prevention)
+POST {{SafeVault.Api_HostAddress}}/api/users/register
+Content-Type: application/json
+
+{
+  "username": "hacker",
+  "email": "hacker@example.com",
+  "password": "ValidPass123!",
+  "role": "admin"
+}
+
+### Test duplicate user registration (should fail)
+POST {{SafeVault.Api_HostAddress}}/api/users/register
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "email": "duplicate@example.com",
+  "password": "ValidPass123!",
+  "role": "user"
+}
+
+### Access admin endpoint without token (should fail)
+GET {{SafeVault.Api_HostAddress}}/api/auth/admin
+
+###
